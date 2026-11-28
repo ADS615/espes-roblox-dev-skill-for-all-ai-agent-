@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!--
+  Three.js contract scene — Ironband Crate (pre-vision for Mini Blender).
+  Open directly in a browser, or: mini-blender preview --three ironband_crate.three.html
+  Everything is modeled in STUDS (1 unit = 1 stud). Fixed cameras: front/side/perspective.
+  Copy measured values from this scene into Mini Blender commands — do not re-estimate by eye.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Ironband Crate — three.js previs</title>
+<style>
+  body { margin: 0; background: #20242a; color: #d8c9a3; font-family: monospace; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font-size: 12px; opacity: .9; white-space: pre; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud">Ironband Crate | parts: 15 | ~tris: 230 | budget: 1000 (prop-small)
+WASD orbit disabled — fixed QA cameras. Use ?shot=front|side|perspective</div>
+<script type="module">
+import * as THREE from 'three';
+
+const params = new URLSearchParams(location.search);
+const shot = params.get('shot') || 'perspective';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x20242a);
+scene.fog = new THREE.Fog(0x20242a, 60, 90);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+const CAMERAS = {
+  front:       new THREE.Vector3(0, 3.5, 14),
+  side:        new THREE.Vector3(14, 3.5, 0),
+  perspective: new THREE.Vector3(9, 8, 10),
+};
+camera.position.copy(CAMERAS[shot] || CAMERAS.perspective);
+camera.lookAt(0, 1.2, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+// Lighting: neutral 3/4 key + cool fill, matches mini-blender QA render recipe
+const key = new THREE.DirectionalLight(0xfff2e0, 1.6);
+key.position.set(6, 10, 7);
+key.castShadow = true;
+scene.add(key);
+scene.add(new THREE.DirectionalLight(0xcfe4ff, 0.7).translateX(-8));
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x30281c, 0.8));
+
+const WOOD  = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.85, metalness: 0.0 });
+const LID   = new THREE.MeshStandardMaterial({ color: 0x9b6a34, roughness: 0.8,  metalness: 0.0 });
+const IRON  = new THREE.MeshStandardMaterial({ color: 0x3c3f45, roughness: 0.35, metalness: 0.85 });
+const PAINT = new THREE.MeshStandardMaterial({ color: 0xd8c9a3, roughness: 0.9,  metalness: 0.0 });
+
+const crate = new THREE.Group();
+
+function box(w, h, d, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  crate.add(m);
+  return m;
+}
+
+// 1 — body & lid (match BUILD_PLAN.md rows 1–2)
+box(3.2, 2.2, 3.2, WOOD, 0, 1.10, 0);
+box(3.3, 0.28, 3.3, LID, 0, 2.34, 0);
+// 6 — lid seam: thin dark groove (0.02 stud offset; never coplanar)
+const seam = new THREE.Mesh(new THREE.BoxGeometry(3.31, 0.04, 3.31), IRON);
+seam.position.set(0, 2.20, 0);
+crate.add(seam);
+
+// 3 — iron bands on the four vertical edges
+box(0.30, 0.34, 3.34, IRON,  1.60, 1.10, 0);
+box(0.30, 0.34, 3.34, IRON, -1.60, 1.10, 0);
+box(3.34, 0.34, 0.30, IRON, 0, 1.10,  1.60);
+box(3.34, 0.34, 0.30, IRON, 0, 1.10, -1.60);
+
+// 4 — six-sided bolts at band ends (8x)
+const boltGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.10, 6);
+for (const [x, z] of [[1.60, 1.60], [1.60, -1.60], [-1.60, 1.60], [-1.60, -1.60]]) {
+  for (const y of [1.02, 1.18]) {
+    const b = new THREE.Mesh(boltGeo, IRON);
+    b.rotation.x = Math.PI / 2 * (Math.abs(z) > Math.abs(x) ? 1 : 0);
+    b.position.set(x, y, z);
+    b.castShadow = true;
+    crate.add(b);
+  }
+}
+
+// 5 — stencil placeholder (front face, +0.02 offset to avoid z-fighting)
+const stencil = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.7), PAINT);
+stencil.position.set(0, 1.25, 1.61);
+crate.add(stencil);
+
+scene.add(crate);
+
+// Scale reference: 5-stud human silhouette, toggled off for final shots
+if (params.get('ref') === '1') {
+  const ref = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 2.6, 4, 8),
+    new THREE.MeshStandardMaterial({ color: 0x5a6a8a, roughness: 1, transparent: true, opacity: 0.6 }));
+  body.position.set(5, 2.5, 0);
+  ref.add(body);
+  scene.add(ref);
+}
+
+// Ground plane (shadow catcher), 4-stud grid flavor
+const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 32),
+  new THREE.MeshStandardMaterial({ color: 0x272b33, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+renderer.render(scene, camera);
+</script>
+</body>
+</html>

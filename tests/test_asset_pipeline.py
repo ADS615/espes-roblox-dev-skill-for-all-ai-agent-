@@ -426,5 +426,67 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual(config["port"], 45771)
 
 
+
+class TextureGeneratorTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="texture-test-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self, *args):
+        proc = subprocess.run(
+            [sys.executable, str(REPO / "tools/ui-designer/make_texture.py"), *args],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc
+
+    def test_panel_geometry_and_alpha(self):
+        out = self.tmp / "panel.png"
+        self._run("panel", "--out", str(out), "--size", "128", "--radius", "20",
+                  "--top", "#3a4150", "--bottom", "#232833", "--stroke", "#4a5364", "--stroke-width", "4")
+        img = Image.open(out).convert("RGBA")
+        self.assertEqual(img.size, (128, 128))
+        self.assertEqual(img.getpixel((0, 0))[3], 0)          # outside rounded corner is transparent
+        self.assertEqual(img.getpixel((64, 64))[3], 255)      # center opaque
+        top = img.getpixel((64, 8))
+        bottom = img.getpixel((64, 120))
+        self.assertGreater(top[0], bottom[0])                 # gradient: top lighter than bottom
+
+    def test_button_states_emit_triple(self):
+        out_dir = self.tmp / "btns"
+        self._run("button-states", "--out-dir", str(out_dir), "--prefix", "ability", "--size", "64")
+        for state in ("normal", "hover", "pressed"):
+            img = Image.open(out_dir / f"ability_{state}.png").convert("RGBA")
+            self.assertEqual(img.size, (64, 64))
+
+    def test_noise_is_deterministic_per_seed(self):
+        a, b, c = (self.tmp / name for name in ("a.png", "b.png", "c.png"))
+        self._run("noise", "--out", str(a), "--size", "64", "--seed", "42")
+        self._run("noise", "--out", str(b), "--size", "64", "--seed", "42")
+        self._run("noise", "--out", str(c), "--size", "64", "--seed", "43")
+        self.assertEqual(a.read_bytes(), b.read_bytes())
+        self.assertNotEqual(a.read_bytes(), c.read_bytes())
+
+    def test_glow_center_brighter_than_edge(self):
+        out = self.tmp / "glow.png"
+        self._run("glow", "--out", str(out), "--size", "64", "--color", "#ffd24a")
+        img = Image.open(out).convert("RGBA")
+        self.assertGreater(img.getpixel((32, 32))[3], img.getpixel((2, 2))[3])
+
+    def test_vignette_edge_darker_than_center(self):
+        out = self.tmp / "vignette.png"
+        self._run("vignette", "--out", str(out), "--size", "64", "--strength", "0.8")
+        img = Image.open(out).convert("RGBA")
+        self.assertLessEqual(img.getpixel((32, 32))[3], img.getpixel((1, 1))[3])
+
+    def test_scanlines_rows(self):
+        out = self.tmp / "scan.png"
+        self._run("scanlines", "--out", str(out), "--size", "16", "--period", "4", "--alpha", "0.5")
+        img = Image.open(out).convert("RGBA")
+        self.assertGreater(img.getpixel((0, 0))[3], 0)
+        self.assertEqual(img.getpixel((0, 2))[3], 0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

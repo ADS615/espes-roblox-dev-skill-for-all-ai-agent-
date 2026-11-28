@@ -2,6 +2,10 @@
 
 Mini Blender is the local low-poly 3D authoring tool (CLI + headless render) used by this agent for all 3D assets. It exposes a deterministic command surface over STEP-free low-poly modeling: primitives, modifiers, booleans, UVs, and render passes.
 
+## Precondition — plan first, then build
+
+No asset is modeled before its three.js contract scene is approved. Write `BUILD_PLAN.md` (see `skills/06-threejs-previs/threejs-previsualization.md` and `examples/threejs-previs/BUILD_PLAN.md`), render the sketch cameras, get the vision-qa subagent PASS, then translate the sketch 1:1 into the commands below. If the sketch says 170 tris, the build says 170 tris.
+
 ## Invocation
 
 ```bash

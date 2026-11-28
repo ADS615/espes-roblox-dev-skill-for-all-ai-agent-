@@ -1,0 +1,18 @@
+{
+  "name": "CombatHUD",
+  "source": "examples/html-ui/combat_hud.layout.json",
+  "sourceSha1": "0629d1ca55f2bc5dcbbe5a8534fad266a936d24a",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "safeArea": true
+  },
+  "nodeCount": 17,
+  "generatedBy": "tools/ui-designer/convert.py",
+  "parity": {
+    "ssim": null,
+    "pass": null,
+    "note": "run skills/04-ui-designer/vision-ui-matching.md loop"
+  },
+  "output": "examples/html-ui/generated/init.luau"
+}

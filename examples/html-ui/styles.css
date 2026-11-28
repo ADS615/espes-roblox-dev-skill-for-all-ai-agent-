@@ -1,0 +1,72 @@
+/* Combat HUD — stage A mock styles. Fixed 1920x1080 canvas.
+ * Tokens mirror skills/04-ui-designer/html-css-first-workflow.md */
+:root {
+  --panel-top: #3a4150;  --panel-bottom: #232833;
+  --panel-stroke: #4a5364; --panel-hi: #5a6478;
+  --accent: #ffd24a;     --danger: #ff5a46; --hp: #37d67a;
+  --text: #f2f2f2;       --text-dim: #a9b1c0;
+  --radius: 14px;        --space: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body { width: 1920px; height: 1080px; background: #111; overflow: hidden;
+       font-family: "Gotham", "Inter", system-ui, sans-serif; }
+
+.hud { position: relative; width: 1920px; height: 1080px;
+       background: radial-gradient(1200px 700px at 60% 30%, #1d2a22 0%, #131a15 55%, #0c110e 100%); }
+
+.panel {
+  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
+  border: 3px solid var(--panel-stroke);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* --- health panel (bottom-left) --- */
+.hp-panel { position: absolute; left: 44px; top: 920px; width: 480px; height: 88px;
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.hp-icon { width: 48px; height: 48px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.hp-track { position: relative; flex: 1; height: 44px; border-radius: 10px;
+            background: #171b22; border: 2px solid #10131a; overflow: hidden; }
+.hp-fill { height: 100%; border-radius: 8px;
+           background: linear-gradient(180deg, #5ef29a 0%, var(--hp) 45%, #1d8a4a 100%);
+           box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -3px 4px rgba(0,0,0,.4); }
+.hp-text { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 12px;
+           color: var(--text); font-weight: 700; font-size: 22px; text-shadow: 0 2px 2px #000; }
+
+/* --- ability dock (bottom-center) --- */
+.ability-dock { position: absolute; left: 50%; top: 920px; transform: translateX(-50%);
+                display: flex; gap: 16px; }
+.btn { position: relative; width: 96px; height: 96px; border-radius: var(--radius);
+       border: 3px solid var(--panel-stroke);
+       background: linear-gradient(180deg, #4a5364, #333947);
+       box-shadow: 0 5px 0 #10131a, inset 0 1px 0 rgba(255,255,255,.15);
+       cursor: pointer; color: var(--text); font-size: 44px; }
+.btn:hover { background: linear-gradient(180deg, #57637a 0%, #3d4557 100%); }
+.btn:active, .btn.pressed { background: linear-gradient(180deg, #333947, #262b36);
+                             transform: translateY(3px); box-shadow: 0 2px 0 #10131a; }
+.btn.selected { border-color: var(--accent); box-shadow: 0 5px 0 #10131a, 0 0 18px rgba(255,210,74,.45); }
+.btn .key { position: absolute; top: 4px; left: 8px; font-size: 16px; font-weight: 800;
+            color: var(--text-dim); }
+.btn .glyph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              text-shadow: 0 2px 3px #000; }
+.btn .cd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+           border-radius: var(--radius); background: rgba(10,12,16,.62);
+           font-size: 28px; font-weight: 800; color: var(--accent); }
+
+/* --- ammo counter (bottom-right) --- */
+.ammo-panel { position: absolute; right: 44px; top: 920px; width: 220px; height: 88px;
+              display: flex; align-items: baseline; justify-content: flex-end; gap: 6px;
+              padding: 10px 16px; }
+.ammo-count { font-size: 52px; font-weight: 800; color: var(--text); line-height: 1; }
+.ammo-max { font-size: 24px; font-weight: 700; color: var(--text-dim); }
+.ammo-hint { position: absolute; bottom: 6px; right: 16px; font-size: 12px; color: var(--text-dim); }
+.ammo-hint b { color: var(--accent); }
+
+/* --- enemy plate (top-center) --- */
+.enemy-plate { position: absolute; left: 50%; top: 36px; transform: translateX(-50%);
+               width: 720px; height: 64px; padding: 8px 18px; text-align: center; }
+.enemy-name { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: var(--danger);
+              text-shadow: 0 2px 2px #000; }
+.enemy-hp { margin-top: 6px; height: 16px; border-radius: 8px; background: #171b22;
+            border: 2px solid #10131a; overflow: hidden; }
+.enemy-hp-fill { height: 100%; background: linear-gradient(180deg, #ff8d7a, var(--danger) 60%, #a32c1e); }

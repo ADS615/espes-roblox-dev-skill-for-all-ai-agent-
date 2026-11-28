@@ -1,8 +1,8 @@
 {
   "$schema": "https://opencode.ai/schema.json",
   "name": "opencode-roblox-game-maker",
-  "version": "1.0.0",
-  "description": "Autonomous Roblox game creation system: Luau mastery, research protocols, Mini Blender 3D pipeline, UI Designer conversion, and a local Importer Bridge for Roblox Studio.",
+  "version": "1.1.0",
+  "description": "Autonomous Roblox game creation system: Luau mastery, research protocols, three.js pre-visualization, Mini Blender 3D/VFX pipeline, HTML/CSS-first UI with texturing, map building without Z-fighting, subagent fidelity checks and playtests.",
   "agent": {
     "name": "roblox-game-maker",
     "mode": "autonomous",
@@ -13,6 +13,47 @@
       ".opencode/agent-rules.md"
     ]
   },
+  "agents": {
+    "planner": {
+      "mode": "subagent",
+      "model": "inherit",
+      "temperature": 0.3,
+      "description": "Read-only architect. Produces BUILD_PLAN.md / site plans / UI specs before any build work begins.",
+      "tools": ["read", "glob", "grep", "webfetch"],
+      "permissions": { "edit": "deny", "bash": "deny" }
+    },
+    "builder": {
+      "mode": "subagent",
+      "model": "inherit",
+      "temperature": 0.2,
+      "description": "Implements plans: Luau, Mini Blender assets, HTML/CSS mocks, UI conversion. Never approves its own work.",
+      "tools": ["read", "glob", "grep", "edit", "write", "bash"]
+    },
+    "vision-qa": {
+      "mode": "subagent",
+      "model": "inherit",
+      "temperature": 0.1,
+      "description": "Fresh-context visual judge. Receives ONLY renders + checklist + reference image. Scores SSIM/silhouette, inspects normals/clipping/Z-fighting. Cannot edit files.",
+      "tools": ["read", "bash", "vision"],
+      "permissions": { "edit": "deny", "write": "deny" }
+    },
+    "playtester": {
+      "mode": "subagent",
+      "model": "inherit",
+      "temperature": 0.1,
+      "description": "Fresh-context playtest runner. Executes the Studio playtest matrix (2-client, mobile profile, soak, stress) and reports repro steps. Cannot edit files.",
+      "tools": ["read", "bash"],
+      "permissions": { "edit": "deny", "write": "deny" }
+    },
+    "reviewer": {
+      "mode": "subagent",
+      "model": "inherit",
+      "temperature": 0.1,
+      "description": "Final fidelity gate. Compares deliverable to the written brief + logged references; signs off or rejects with reasons. Cannot edit files.",
+      "tools": ["read", "glob", "grep", "vision"],
+      "permissions": { "edit": "deny", "write": "deny" }
+    }
+  },
   "skills": {
     "autoload": true,
     "directories": [
@@ -20,14 +61,20 @@
       "skills/02-autonomous-research",
       "skills/03-mini-blender-pipeline",
       "skills/04-ui-designer",
-      "skills/05-game-templates"
+      "skills/05-game-templates",
+      "skills/06-threejs-previs",
+      "skills/07-map-building",
+      "skills/08-orchestration"
     ],
     "loadOrder": [
       "skills/01-luau-mastery",
       "skills/02-autonomous-research",
       "skills/03-mini-blender-pipeline",
       "skills/04-ui-designer",
-      "skills/05-game-templates"
+      "skills/05-game-templates",
+      "skills/06-threejs-previs",
+      "skills/07-map-building",
+      "skills/08-orchestration"
     ]
   },
   "tools": {
@@ -45,7 +92,7 @@
     },
     "vision": {
       "enabled": true,
-      "uses": ["render-inspection", "ui-parity", "screenshot-analysis"]
+      "uses": ["render-inspection", "ui-parity", "screenshot-analysis", "previs-matching", "reference-fidelity"]
     },
     "localBridge": {
       "enabled": true,
@@ -65,12 +112,28 @@
       "installer": "python3 tools/importer-bridge/install_importer.py",
       "bridgeUrl": "http://127.0.0.1:45771"
     },
+    "previs3d": {
+      "plan": "skills/06-threejs-previs/threejs-previsualization.md",
+      "renderer": "mini-blender preview --three",
+      "example": "examples/threejs-previs/ironband_crate.three.html"
+    },
+    "mapBuilding": {
+      "pipeline": "skills/07-map-building/map-building-pipeline.md",
+      "zFighting": "skills/07-map-building/z-fighting-prevention.md",
+      "example": "examples/map-building/downtown_block_plan.md"
+    },
+    "uiWorkflow": {
+      "htmlFirst": "skills/04-ui-designer/html-css-first-workflow.md",
+      "texturing": "skills/04-ui-designer/ui-texturing-guide.md",
+      "textureGen": "python3 tools/ui-designer/make_texture.py",
+      "spec": "skills/04-ui-designer/ui-conversion-engine.md"
+    },
+    "subagentOrchestration": {
+      "protocol": "skills/08-orchestration/subagent-fidelity-and-playtest.md"
+    },
     "visionQA": {
       "validator": "python3 tools/vision-inspector/visual_validator.py",
       "multiAngleRenders": ["front", "side", "perspective"]
-    },
-    "uiConversion": {
-      "spec": "skills/04-ui-designer/ui-conversion-engine.md"
     }
   },
   "testing": {

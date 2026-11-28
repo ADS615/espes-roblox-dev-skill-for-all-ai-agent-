@@ -4,6 +4,9 @@ Every 3D asset, animation frame set, and VFX that leaves the pipeline passes thr
 
 ## Render requirements
 
+> When a pre-visualization exists, render `--with-scale-reference` off for final QA but ALSO diff against the sketch: `visual_validator.py --mode ssim --baseline qa/<name>_previs_perspective.png --candidate qa/<name>_perspective.png` must report ≥ 0.90.
+
+
 For every asset, render **three angles** at neutral 3/4 lighting (key + fill, no dramatic shadows):
 
 ```bash

@@ -17,6 +17,7 @@ brief ─► research ─► plan ─► build (Luau) ─► assets (Mini Blende
 3. [Repository map](#repository-map)
 4. [How the agent operates](#how-the-agent-operates)
 5. [The tools](#the-tools)
+   - [UI texture generator](#ui-texture-generator)
    - [Importer Bridge (`tools/importer-bridge`)](#importer-bridge)
    - [Vision Inspector (`tools/vision-inspector`)](#vision-inspector)
    - [UI Designer → Luau (`tools/ui-designer`)](#ui-designer--luau)
@@ -39,7 +40,10 @@ brief ─► research ─► plan ─► build (Luau) ─► assets (Mini Blende
 | Luau mastery | `skills/01-luau-mastery/` | Strict typing, generics, metatables, services, replication, physics, frameworks, optimization |
 | Autonomous research | `skills/02-autonomous-research/` | When/how to search docs, DevForum, YouTube; verification before implementing |
 | 3D pipeline | `skills/03-mini-blender-pipeline/` | Mini Blender modeling, R15 rigging/animation, mesh VFX, multi-angle vision QA |
-| UI conversion | `skills/04-ui-designer/` | UI Designer `layout.json` → native `ScreenGui` hierarchy, Scale-based responsive layout, CV parity loop |
+| UI conversion | `skills/04-ui-designer/` | HTML/CSS-first mock workflow, UI texturing, UI Designer `layout.json` → native `ScreenGui` hierarchy, Scale-based responsive layout, CV parity loop |
+| 3D pre-visualization | `skills/06-threejs-previs/` | Plan every asset in a fixed-camera three.js sketch, gate on parity, then translate 1:1 into Mini Blender |
+| Map building | `skills/07-map-building/` | Site planning, modular kits, Z-fighting prevention with fixed offsets, anti-ugly checklist, lighting |
+| Subagent orchestration | `skills/08-orchestration/` | planner/builder/vision-qa/playtester/reviewer separation of duties, quantified fidelity gates, playtest matrix |
 | Templates | `skills/05-game-templates/` | Server-authoritative combat & tycoon scaffolds |
 | Importer Bridge | `tools/importer-bridge/` | OBJ/glTF/FBX analysis, optimization, collision generation, loopback HTTP bridge into Studio |
 | Vision QA | `tools/vision-inspector/` | SSIM/silhouette scoring with worst-region diagnostics |
@@ -115,9 +119,12 @@ opencode-roblox-game-maker/
 ├── skills/
 │   ├── 01-luau-mastery/         # 01 syntax/types · 02 services · 03 replication · 04 physics · 05 OOP/frameworks · 06 optimization
 │   ├── 02-autonomous-research/  # research-protocol · video-analysis-workflow · devforum-search-guide
-│   ├── 03-mini-blender-pipeline/# modeling · rigging/animation · VFX/particles · vision QA
-│   ├── 04-ui-designer/          # ui-conversion-engine · responsive-design-guide · vision-ui-matching
-│   └── 05-game-templates/
+│   ├── 03-mini-blender-pipeline/# modeling · rigging/animation · VFX/particles · vision QA (precondition: pre-vis)
+│   ├── 04-ui-designer/          # html-css-first-workflow · ui-texturing-guide · ui-conversion-engine · responsive-design-guide · vision-ui-matching
+│   ├── 05-game-templates/       # server-authoritative combat + tycoon simulator starters
+│   ├── 06-threejs-previs/       # threejs-previsualization (plan → sketch → gate → translate → build)
+│   ├── 07-map-building/         # map-building-pipeline (site plan, kits, anti-ugly) · z-fighting-prevention
+│   └── 08-orchestration/        # subagent-fidelity-and-playtest (separation of duties, quantified gates)
 │       ├── combat-system-starter/   # server-authoritative melee combat (rate limit, attributes, combos)
 │       └── tycoon-simulator-starter/# droppers, collector, upgrades, audited economy
 ├── tools/
@@ -126,12 +133,17 @@ opencode-roblox-game-maker/
 │   │   ├── asset_converter.py       # OBJ/GLB/glTF/FBX → optimized asset + collision + manifest; `serve` bridge
 │   │   └── roblox_plugin/           # ImporterPlugin.server.luau + plugin.json (polls 127.0.0.1:45771/queue)
 │   ├── ui-designer/
-│   │   └── convert.py               # layout.json → deterministic init.luau ScreenGui builder + manifest
+│   │   ├── convert.py               # layout.json → deterministic init.luau ScreenGui builder + manifest
+│   │   └── make_texture.py          # deterministic UI textures: panels, button states, noise, scanlines, vignette, glow
 │   └── vision-inspector/
 │       └── visual_validator.py      # SSIM / silhouette IoU / silhouette-only checks; JSON reports; manifest parity overlay
+├── examples/
+│   ├── threejs-previs/              # BUILD_PLAN.md template + ironband_crate.three.html (fixed QA cameras)
+│   ├── html-ui/                     # CombatHUD HTML/CSS mock → layout.json → generated/init.luau
+│   └── map-building/                # downtown_block_plan.md — full SITE_PLAN example
 ├── tests/
 │   ├── test_luau_compilation.sh     # strict-mode header, placeholder scan, deprecated globals, bracket/keyword balance, optional luau parser
-│   └── test_asset_pipeline.py       # 15 end-to-end tests (converter, hull, bridge HTTP round trip, validator, installer)
+│   └── test_asset_pipeline.py       # 22 end-to-end tests (converter, hull, bridge round trip, validator, installer, UI converter, textures)
 ├── package.json                 # npm scripts: test / install:bridge / convert:asset / vision:qa / lint:json
 ├── requirements.txt             # pillow, numpy, scipy
 └── LICENSE                      # MIT
@@ -144,10 +156,11 @@ opencode-roblox-game-maker/
 The repository enforces a **golden loop** (see `.opencode/agent-rules.md`):
 
 1. **Research** — unknown API? new engine behavior? specific art style? → browser first (`skills/02-autonomous-research/research-protocol.md`). Never implement from a guess.
-2. **Plan** — short spec: systems, file layout, risks.
-3. **Build** — dependency order: shared config/modules (`ReplicatedStorage`) → server (`ServerScriptService`) → client (`StarterPlayerScripts`) → UI (`StarterGui`).
-4. **Verify** — run both test files; run Vision QA on any 3D asset or UI screen; check the parallax of claims ("works" requires evidence).
-5. **Report** — what was built, how it was verified, what to test in Studio.
+2. **Plan** — before touching Mini Blender or Luau, write the plan: `BUILD_PLAN.md` for 3D assets, `SITE_PLAN.md` for maps, `mocks/<screen>.html` for UI (see the new `skills/06-threejs-previs/`, `skills/07-map-building/`, `skills/04-ui-designer/html-css-first-workflow.md`).
+3. **Pre-visualize** — prove the design in the cheap medium first (three.js / HTML/CSS), gate on a measured check, then port 1:1 to Mini Blender / Luau.
+4. **Build** — dependency order: shared config/modules (`ReplicatedStorage`) → server (`ServerScriptService`) → client (`StarterPlayerScripts`) → UI (`StarterGui`).
+5. **Verify with subagents** — builder never grades its own work: `vision-qa` scores renders, `playtester` runs the Studio matrix, `reviewer` signs off vs the brief (`skills/08-orchestration/subagent-fidelity-and-playtest.md`).
+6. **Report** — what was built, how it was verified (tests, SSIM scores, playtest repro), what to test in Studio.
 
 ### The agent's skill load order and why
 
@@ -252,6 +265,21 @@ python3 tools/ui-designer/convert.py layout.json --out build/ui/combat_hud
 - Coordinate spaces handled correctly: child rects are normalized against the **parent's** rect (roots use the canvas); anchor-aware positioning.
 - Emits `manifest.json` with source sha1, node count, and a `parity` stub for the vision loop to fill in.
 
+### UI texture generator
+
+`tools/ui-designer/make_texture.py` deterministically generates the panel/button/noise textures the UI texturing guide calls for:
+
+```bash
+python3 tools/ui-designer/make_texture.py panel   --out assets/ui/panel.png --size 512 --radius 28   --top '#3a4150' --bottom '#232833' --stroke '#4a5364' --stroke-width 6
+python3 tools/ui-designer/make_texture.py button-states --out-dir assets/ui --prefix btn --accent '#ffd24a'
+python3 tools/ui-designer/make_texture.py noise --size 512 --alpha 0.10 --seed 7 --out noise.png
+python3 tools/ui-designer/make_texture.py scanlines --size 512 --period 4 --alpha 0.14 --out scan.png
+python3 tools/ui-designer/make_texture.py vignette --size 1024 --strength 0.38 --out vig.png
+python3 tools/ui-designer/make_texture.py glow --size 256 --color '#ffd24a' --out glow.png
+```
+
+Noise is seeded (byte-identical runs); all output is straight-alpha PNG. Covered by `TextureGeneratorTests`.
+
 ---
 
 ## The skill library
@@ -285,6 +313,21 @@ python3 tools/ui-designer/convert.py layout.json --out build/ui/combat_hud
 - **`ui-conversion-engine.md`** — input `layout.json` contract, the deterministic conversion algorithm, font mapping, coordinate-space rules, edge cases (safe area, scrolling frames, themes).
 - **`responsive-design-guide.md`** — the Scale-not-Offset law, anchor recipe table, layout strategies, touch/gamepad/ten-foot policy, performance rules, the 6-device test matrix.
 - **`vision-ui-matching.md`** — the 7-step parity loop, worst-region interpretation, fix levers ordered by leverage, sign-off criteria (SSIM ≥ 0.85), manifest overlay via `--write-manifest`.
+- **`html-css-first-workflow.md`** — write a real 1920×1080 HTML/CSS mock first, screenshot it (the SSIM baseline for everything after), self-prompt into `layout.json`, convert, iterate to ≥ 0.85. Includes the exact self-prompt and a complete worked example in `examples/html-ui/`.
+- **`ui-texturing-guide.md`** — step-by-step UI texturing: texture inventory, generated panels/button-states/noise/scanlines/vignette/glow (`tools/ui-designer/make_texture.py`), Mini Blender-rendered depth textures, nine-slice SliceCenter rules, icon atlases, contrast discipline, import + parity verification.
+
+### `06-threejs-previs` — never build blind
+
+- **`threejs-previsualization.md`** — the plan-before-Mini-Blender law: `BUILD_PLAN.md` (parts/palette/pivots/tri estimate) → fixed-camera three.js contract scene (front/side/perspective) → SSIM gate vs the reference donor (≥ 0.75 style / ≥ 0.85 1:1) → mechanical translate table into Mini Blender commands → post-build parity vs the sketch ≥ 0.90. Includes the Ironband Crate case study (`examples/threejs-previs/`).
+
+### `07-map-building` — worlds without shimmer or sludge
+
+- **`map-building-pipeline.md`** — site planning on a 4-stud grid (zones, circulation, landmark rule, per-zone tri/light budgets), modular 12–30 piece kits (one pivot, one texel density, one palette), the anti-ugly checklist (palette discipline, scale truth vs the 5-stud character, seam offsets, vertex-color AO bake, clustering 1:3:6, socket-or-embed, greebles), Studio assembly rules, lighting recipes, staged vision-qa + playtester gates.
+- **`z-fighting-prevention.md`** — the minimum-offset table (decals/trims/lids/transparent shells/terrain/UI frames), far-field depth precision fixes (StreamingEnabled, fog, FoV), clipping rules (character clearance, camera boom, VFX tangents), a grazing-sweep detection protocol, and a fix cookbook.
+
+### `08-orchestration` — nobody grades their own homework
+
+- **`subagent-fidelity-and-playtest.md`** — the planner/builder/vision-qa/playtester/reviewer roster (configured in `.opencode/config.json`), mandatory fresh-context judging, quantified fidelity gates per artifact type, reference-match SSIM gates, and the 8-step playtest matrix (two-client replication, remote-spam abuse, mobile emulator, soak, stress) with a strict report format.
 
 ---
 
@@ -343,10 +386,11 @@ Here is the exact sequence the agent follows to ship, e.g., *"a low-poly knight 
 
 1. **Research** (`skills/02-autonomous-research`): query 4 sources on arena combat feel; log to `docs/research/arena_combat.md`. Extract: TTK targets, combo windows, camera distance, hit-pause norms.
 2. **Scaffold** from `skills/05-game-templates/combat-system-starter`: copy to a fresh place; change `Config.WEAPONS` to the knight's moveset; tag enemy NPCs `Enemy`.
-3. **Assets** (`skills/03-mini-blender-pipeline`): `mini-blender` → knight mesh (≤ 4,000 tris weapon / ≤ 10,000 character), R15 armature, Walk/Run/Swing clips; export FBX; `asset_converter.py convert --budget weapon`; fix any `overBudget` by decimating; `mini-blender render --angles front,side,perspective`; vision QA; fix flips; re-render until PASS.
+2.5. **Reference donor** — if a combat-feel video matches the brief, log it (`docs/research/reference-log.md`) and reuse its style (§8 Reference Replication in `.opencode/agent-rules.md`).
+3. **Pre-vis → Assets** (`skills/06-threejs-previs`, `skills/03-mini-blender-pipeline`): `BUILD_PLAN.md` for knight + weapons; fixed-camera three.js sketch; SSIM gate vs donor; then `mini-blender` build (≤ 4,000 tris weapon / ≤ 10,000 character); R15 armature, Walk/Run/Swing clips; export FBX; `asset_converter.py convert --budget weapon`; vision QA; fix flips; re-render until PASS. Static world geometry follows `skills/07-map-building/` (site plan, modular kit, Z-fight sweep).
 4. **Import**: `asset_converter.py convert knight.fbx --enqueue` with the bridge running → Studio auto-imports under `ReplicatedStorage.Imported`; bind `Animation` objects via the staged payload + Animation Clip Editor (one-time publish), then `Animator:LoadAnimation`.
-5. **UI** (`skills/04-ui-designer`): UI Designer mock → `layout.json` → `convert.py` → drop into `StarterGui`; play; capture; `visual_validator.py --mode ssim`; apply worst-cell fixes (anchor, padding, font); iterate to ≥ 0.85.
-6. **Verify**: `npm test`; Studio two-client soak (rate-limit spam test on `Attack`); physics stress (100 drops); mobile screenshot pass (6-device matrix).
+5. **UI** (`skills/04-ui-designer`): write the HTML/CSS mock first (`html-css-first-workflow.md`), screenshot it (the SSIM baseline); generate UI textures (`ui-texturing-guide.md` + `make_texture.py`); self-prompt to `layout.json`; `convert.py`; drop into `StarterGui`; capture in Studio; `visual_validator.py --mode ssim` vs the mock; iterate to ≥ 0.85.
+6. **Verify**: `npm test`; dispatch `playtester` for the Studio matrix (two-client replication, rate-limit spam on `Attack`, 10-min soak, mobile-emulator pass); `vision-qa` judges renders/captures; `reviewer` signs off vs the brief. Fresh context for each — builder never self-approves (`skills/08-orchestration/`).
 7. **Ship**: place file saved; assets uploaded only after **explicit user confirmation**; release notes listing asset ids and the manifest hashes.
 
 ---
@@ -384,6 +428,8 @@ Here is the exact sequence the agent follows to ship, e.g., *"a low-poly knight 
 **Does this require Mini Blender specifically?** No — any tool emitting OBJ/glTF/GLB works, but Mini Blender is the supported path (deterministic, scriptable, headless renders for vision QA).
 
 **Can the agent upload assets to Roblox by itself?** It can prepare everything; it cannot and must not complete catalog uploads without explicit user confirmation (`.opencode/config.json` → `permissions.assetUpload = manual-confirm`).
+
+**Can the agent copy a style it saw in a video?** Yes — explicitly authorized, under §8 Reference Replication Policy in `.opencode/agent-rules.md`: the reference must match the written brief, style/technique/composition may be replicated, protected assets/logos may not be re-published, SSIM gates apply (≥ 0.75 donor / ≥ 0.85 for 1:1), and every donor goes in `docs/research/reference-log.md`.
 
 **Why not Rojo?** The bridge is Studio-native and requires no external sync tool; Rojo users can still use this repo — skills and templates are file layouts, not a sync mandate. If you prefer rojo, mirror `skills/*/src` into your `default.project.json` tree.
 
