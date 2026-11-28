@@ -1,0 +1,21 @@
+{
+  "name": "OpenCode Importer Bridge",
+  "version": "1.0.0",
+  "author": "OpenCode Roblox Game Maker",
+  "description": "Local bridge plugin: polls the loopback importer bridge (127.0.0.1:45771) and imports queued Mini Blender exports (meshes, collision hints, bones) into ReplicatedStorage.Imported with zero manual steps.",
+  "entrypoint": "ImporterPlugin.server.luau",
+  "permissions": [
+    "http",
+    "assetservice"
+  ],
+  "settings": {
+    "bridgeUrl": "http://127.0.0.1:45771",
+    "pollIntervalSeconds": 2,
+    "autoImport": true
+  },
+  "capabilities": {
+    "meshes": true,
+    "animations": "staged",
+    "textures": "staged"
+  }
+}

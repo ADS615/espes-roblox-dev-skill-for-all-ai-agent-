@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Converter output / scratch
+build/
+qa/
+*.optimized.obj
+*.collision.json
+
+# Importer bridge local state
+.roblox_importer_bridge/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

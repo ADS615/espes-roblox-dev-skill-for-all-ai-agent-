@@ -1,0 +1,79 @@
+{
+  "$schema": "https://opencode.ai/schema.json",
+  "name": "opencode-roblox-game-maker",
+  "version": "1.0.0",
+  "description": "Autonomous Roblox game creation system: Luau mastery, research protocols, Mini Blender 3D pipeline, UI Designer conversion, and a local Importer Bridge for Roblox Studio.",
+  "agent": {
+    "name": "roblox-game-maker",
+    "mode": "autonomous",
+    "model": "inherit",
+    "temperature": 0.2,
+    "steps": 400,
+    "systemPromptFiles": [
+      ".opencode/agent-rules.md"
+    ]
+  },
+  "skills": {
+    "autoload": true,
+    "directories": [
+      "skills/01-luau-mastery",
+      "skills/02-autonomous-research",
+      "skills/03-mini-blender-pipeline",
+      "skills/04-ui-designer",
+      "skills/05-game-templates"
+    ],
+    "loadOrder": [
+      "skills/01-luau-mastery",
+      "skills/02-autonomous-research",
+      "skills/03-mini-blender-pipeline",
+      "skills/04-ui-designer",
+      "skills/05-game-templates"
+    ]
+  },
+  "tools": {
+    "shell": { "enabled": true },
+    "browser": {
+      "enabled": true,
+      "allowedHosts": [
+        "create.roblox.com",
+        "devforum.roblox.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "www.google.com",
+        "bing.com"
+      ]
+    },
+    "vision": {
+      "enabled": true,
+      "uses": ["render-inspection", "ui-parity", "screenshot-analysis"]
+    },
+    "localBridge": {
+      "enabled": true,
+      "host": "127.0.0.1",
+      "port": 45771
+    }
+  },
+  "permissions": {
+    "edit": "allow",
+    "bash": "allow",
+    "webfetch": "allow",
+    "assetUpload": "manual-confirm"
+  },
+  "pipelines": {
+    "assetImport": {
+      "converter": "python3 tools/importer-bridge/asset_converter.py",
+      "installer": "python3 tools/importer-bridge/install_importer.py",
+      "bridgeUrl": "http://127.0.0.1:45771"
+    },
+    "visionQA": {
+      "validator": "python3 tools/vision-inspector/visual_validator.py",
+      "multiAngleRenders": ["front", "side", "perspective"]
+    },
+    "uiConversion": {
+      "spec": "skills/04-ui-designer/ui-conversion-engine.md"
+    }
+  },
+  "testing": {
+    "command": "bash tests/test_luau_compilation.sh && python3 tests/test_asset_pipeline.py"
+  }
+}
