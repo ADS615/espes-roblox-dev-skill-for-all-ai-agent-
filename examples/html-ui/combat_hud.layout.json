@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "CombatHUD",
+  "canvas": { "width": 1920, "height": 1080, "safeArea": true },
+  "source": "examples/html-ui/combat_hud.html (stage B self-prompt conversion)",
+  "nodes": [
+    {
+      "id": "root", "type": "frame", "name": "HUDRoot",
+      "rect": { "x": 0, "y": 0, "w": 1920, "h": 1080 },
+      "anchor": { "x": 0.5, "y": 0.5 },
+      "children": [
+        {
+          "id": "hp-panel", "type": "frame", "name": "HealthPanel",
+          "rect": { "x": 44, "y": 920, "w": 480, "h": 88 },
+          "anchor": { "x": 0, "y": 0 }, "corner": 14,
+          "fill": { "color": "#2e3543", "transparency": 0 },
+          "stroke": { "color": "#4a5364", "thickness": 3, "transparency": 0 },
+          "children": [
+            {
+              "id": "hp-track", "type": "frame", "name": "Track",
+              "rect": { "x": 72, "y": 22, "w": 390, "h": 44 },
+              "corner": 10, "fill": { "color": "#171b22", "transparency": 0 },
+              "children": [
+                {
+                  "id": "hp-fill", "type": "frame", "name": "Fill",
+                  "rect": { "x": 3, "y": 3, "w": 276, "h": 38 },
+                  "corner": 8, "fill": { "color": "#37d67a", "transparency": 0 }
+                },
+                {
+                  "id": "hp-text", "type": "text", "name": "Label",
+                  "rect": { "x": 14, "y": 0, "w": 300, "h": 44 },
+                  "text": "72 / 100", "font": "GothamBold", "size": 22,
+                  "fill": { "color": "#f2f2f2" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dock", "type": "frame", "name": "AbilityDock",
+          "rect": { "x": 744, "y": 920, "w": 432, "h": 96 },
+          "anchor": { "x": 0, "y": 0 }, "fill": null,
+          "children": [
+            { "id": "ab1", "type": "button", "name": "Ability1",
+              "rect": { "x": 0, "y": 0, "w": 96, "h": 96 },
+              "corner": 14, "fill": { "color": "#3d4557", "transparency": 0 },
+              "stroke": { "color": "#ffd24a", "thickness": 3, "transparency": 0 },
+              "text": "E", "font": "GothamBlack", "size": 16, "textColor": "#a9b1c0",
+              "minSize": [88, 88] },
+            { "id": "ab2", "type": "button", "name": "Ability2",
+              "rect": { "x": 112, "y": 0, "w": 96, "h": 96 },
+              "corner": 14, "fill": { "color": "#3d4557", "transparency": 0 },
+              "stroke": { "color": "#4a5364", "thickness": 3, "transparency": 0 },
+              "text": "Q", "font": "GothamBlack", "size": 16, "textColor": "#a9b1c0",
+              "minSize": [88, 88] },
+            { "id": "ab3", "type": "button", "name": "Ability3",
+              "rect": { "x": 224, "y": 0, "w": 96, "h": 96 },
+              "corner": 14, "fill": { "color": "#3d4557", "transparency": 0 },
+              "stroke": { "color": "#4a5364", "thickness": 3, "transparency": 0 },
+              "text": "R", "font": "GothamBlack", "size": 16, "textColor": "#a9b1c0",
+              "minSize": [88, 88] },
+            { "id": "ab4", "type": "button", "name": "Ability4",
+              "rect": { "x": 336, "y": 0, "w": 96, "h": 96 },
+              "corner": 14, "fill": { "color": "#3d4557", "transparency": 0 },
+              "stroke": { "color": "#4a5364", "thickness": 3, "transparency": 0 },
+              "text": "F", "font": "GothamBlack", "size": 16, "textColor": "#a9b1c0",
+              "minSize": [88, 88] }
+          ]
+        },
+        {
+          "id": "ammo", "type": "frame", "name": "AmmoPanel",
+          "rect": { "x": 1656, "y": 920, "w": 220, "h": 88 },
+          "anchor": { "x": 0, "y": 0 }, "corner": 14,
+          "fill": { "color": "#2e3543", "transparency": 0 },
+          "stroke": { "color": "#4a5364", "thickness": 3, "transparency": 0 },
+          "children": [
+            { "id": "ammo-count", "type": "text", "name": "Count",
+              "rect": { "x": 88, "y": 8, "w": 116, "h": 56 },
+              "text": "12", "font": "GothamBlack", "size": 52,
+              "fill": { "color": "#f2f2f2" } },
+            { "id": "ammo-max", "type": "text", "name": "Max",
+              "rect": { "x": 16, "y": 30, "w": 64, "h": 28 },
+              "text": "/ 24", "font": "GothamBold", "size": 24,
+              "fill": { "color": "#a9b1c0" } }
+          ]
+        },
+        {
+          "id": "enemy", "type": "frame", "name": "EnemyPlate",
+          "rect": { "x": 600, "y": 36, "w": 720, "h": 64 },
+          "anchor": { "x": 0, "y": 0 }, "corner": 12,
+          "fill": { "color": "#2e3543", "transparency": 0 },
+          "stroke": { "color": "#4a5364", "thickness": 2, "transparency": 0 },
+          "children": [
+            { "id": "enemy-name", "type": "text", "name": "Name",
+              "rect": { "x": 0, "y": 6, "w": 720, "h": 22 },
+              "text": "RIDGE STALKER", "font": "GothamBlack", "size": 18,
+              "fill": { "color": "#ff5a46" } },
+            { "id": "enemy-hp", "type": "frame", "name": "EnemyHP",
+              "rect": { "x": 18, "y": 36, "w": 684, "h": 16 },
+              "corner": 8, "fill": { "color": "#171b22", "transparency": 0 },
+              "children": [
+                { "id": "enemy-hp-fill", "type": "frame", "name": "Fill",
+                  "rect": { "x": 2, "y": 2, "w": 306, "h": 12 },
+                  "corner": 6, "fill": { "color": "#ff5a46", "transparency": 0 } }
+              ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

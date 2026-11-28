@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Combat HUD mock — stage A of skills/04-ui-designer/html-css-first-workflow.md
+     Fixed 1920x1080 design canvas. Open directly and screenshot to mocks/combat_hud.png -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Combat HUD — HTML/CSS mock</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="hud">
+
+  <!-- Health panel (bottom-left) -->
+  <div class="hp-panel panel">
+    <img class="hp-icon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd24a' d='M12 21s-7-4.5-9.5-9C1 8 3.5 4.5 7 4.5c2.2 0 3.9 1.2 5 3 1.1-1.8 2.8-3 5-3 3.5 0 6 3.5 4.5 7.5C19 16.5 12 21 12 21z'/%3E%3C/svg%3E" alt="" />
+    <div class="hp-track">
+      <div class="hp-fill" style="width: 72%"></div>
+      <span class="hp-text">72 / 100</span>
+    </div>
+  </div>
+
+  <!-- Ability dock (bottom-center) -->
+  <div class="ability-dock">
+    <button class="ability btn selected"><span class="key">E</span><span class="glyph">⚔</span><span class="cd" hidden>1.2</span></button>
+    <button class="ability btn"><span class="key">Q</span><span class="glyph">➶</span></button>
+    <button class="ability btn"><span class="key">R</span><span class="glyph">✦</span></button>
+    <button class="ability btn"><span class="key">F</span><span class="glyph">◈</span></button>
+  </div>
+
+  <!-- Ammo counter (bottom-right) -->
+  <div class="ammo-panel panel">
+    <span class="ammo-count">12</span>
+    <span class="ammo-max">/ 24</span>
+    <div class="ammo-hint">RELOAD <b>R</b></div>
+  </div>
+
+  <!-- Enemy plate (top-center, shown when targeting) -->
+  <div class="enemy-plate panel">
+    <span class="enemy-name">RIDGE STALKER</span>
+    <div class="enemy-hp"><div class="enemy-hp-fill" style="width: 45%"></div></div>
+  </div>
+
+</div>
+</body>
+</html>

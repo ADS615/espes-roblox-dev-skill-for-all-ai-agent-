@@ -1,0 +1,23 @@
+{
+  "name": "opencode-roblox-game-maker",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Autonomous intelligence system and tool suite that teaches an AI agent to build complete Roblox games: Luau mastery, research protocols, Mini Blender asset pipeline, UI Designer conversion, and a local Importer Bridge for Roblox Studio.",
+  "scripts": {
+    "test": "bash tests/test_luau_compilation.sh && python3 tests/test_asset_pipeline.py",
+    "install:bridge": "python3 tools/importer-bridge/install_importer.py",
+    "convert:asset": "python3 tools/importer-bridge/asset_converter.py",
+    "vision:qa": "python3 tools/vision-inspector/visual_validator.py",
+    "lint:json": "python3 -c \"import json,glob,sys; [json.load(open(f)) for f in glob.glob('**/*.json', recursive=True)]; print('all JSON valid')\""
+  },
+  "keywords": [
+    "roblox",
+    "luau",
+    "opencode",
+    "ai-agent",
+    "game-development",
+    "mini-blender",
+    "ui-designer"
+  ],
+  "license": "MIT"
+}
